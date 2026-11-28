@@ -36,8 +36,11 @@ namespace ITKamianets.Engine.Shell
 			return button;
 		}
 
-		/// <summary>A one-line text field. Returns the field; <paramref name="onChanged"/> fires on every edit.</summary>
-		public static InputField Input(UiBuilder ui, string name, Transform parent, Vector2 min, Vector2 max, string initial, string placeholder, int maxLength, Action<string> onChanged = null)
+		/// <summary>
+		/// A one-line text field. Returns the field; <paramref name="onChanged"/> fires on every edit, <paramref name="onEndEdit"/>
+		/// once when the player leaves the field (use that one to save).
+		/// </summary>
+		public static InputField Input(UiBuilder ui, string name, Transform parent, Vector2 min, Vector2 max, string initial, string placeholder, int maxLength, Action<string> onChanged = null, Action<string> onEndEdit = null)
 		{
 			var box = UiBuilder.Box(name, parent, min, max, new Color(0.05f, 0.05f, 0.05f, 1f));
 			var field = box.AddComponent<InputField>();
@@ -50,6 +53,7 @@ namespace ITKamianets.Engine.Shell
 			field.lineType = InputField.LineType.SingleLine;
 			field.text = initial ?? "";
 			if (onChanged != null) field.onValueChanged.AddListener(value => onChanged(value));
+			if (onEndEdit != null) field.onEndEdit.AddListener(value => onEndEdit(value));
 			text.raycastTarget = false;
 			return field;
 		}

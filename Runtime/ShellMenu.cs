@@ -57,6 +57,8 @@ namespace ITKamianets.Engine.Shell
 		Button _startButton;
 		InputField _joinField;
 		float _refreshAt;
+		NetSession _net;
+		Button _googleButton;
 
 		void Awake()
 		{
@@ -90,7 +92,8 @@ namespace ITKamianets.Engine.Shell
 			BuildLobby(root);
 			NetSession.Instance.Leave();
 
-			var net = NetSession.Instance;
+			// Kept for OnDestroy: asking NetSession.Instance while the scene unloads would make a new session.
+			var net = _net = NetSession.Instance;
 			net.RosterChanged += OnRoster;
 			net.GameStarted += OnGameStarted;
 			net.Disconnected += OnDisconnected;
@@ -112,7 +115,7 @@ namespace ITKamianets.Engine.Shell
 
 		void OnDestroy()
 		{
-			var net = NetSession.Instance;
+			var net = _net;
 			if (net == null) return;
 			net.RosterChanged -= OnRoster;
 			net.GameStarted -= OnGameStarted;
@@ -189,11 +192,17 @@ namespace ITKamianets.Engine.Shell
 			var google = ShellUi.Primary(_ui, "Sign in with Google", _sign.transform, new Vector2(0.12f, 0.5f), new Vector2(0.88f, 0.63f), OnGoogle);
 			google.GetComponentInChildren<Text>().fontSize = 32;
 			google.gameObject.name = "GoogleButton";
+			_googleButton = google;
 			var guest = _ui.Button("Continue as a guest", _sign.transform, new Vector2(0.12f, 0.34f), new Vector2(0.88f, 0.47f), OnGuest);
 			guest.GetComponentInChildren<Text>().fontSize = 32;
 			guest.gameObject.name = "GuestButton";
 			_signStatus = _ui.Label("Status", _sign.transform, "", 26, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.2f), new Vector2(0.95f, 0.32f), ShellUi.Bad, true);
-			_signBack = _ui.Button("Back", _sign.transform, new Vector2(0.3f, 0.04f), new Vector2(0.7f, 0.14f), () => Show(Screen.Landing));
+			_signBack = _ui.Button("Back", _sign.transform, new Vector2(0.3f, 0.04f), new Vector2(0.7f, 0.14f), () =>
+			{
+				// Going back gives up a Google sign-in still waiting for the browser.
+				GameAccount.CancelSignIn();
+				Show(Screen.Landing);
+			});
 			_signBack.GetComponentInChildren<Text>().fontSize = 30;
 		}
 
@@ -204,6 +213,8 @@ namespace ITKamianets.Engine.Shell
 			UiBuilder.SetText(_signHint, (_welcome ? ShellConfig.Current.Title + ": sign in" : "Sign in") + " with the same Google account as in Lords, or continue as a guest." + (ShellConfig.Current.Profile ? " You can sign in later from Profile and keep your progress." : ""));
 			UiBuilder.SetText(_signStatus, "");
 			_signBack.gameObject.SetActive(!_welcome);
+			// No Google client on this platform: offer only what works.
+			_googleButton.gameObject.SetActive(GameAccount.GoogleAvailable);
 		}
 
 		async void OnGoogle()
@@ -219,7 +230,16 @@ namespace ITKamianets.Engine.Shell
 
 		async void OnGuest()
 		{
-			if (GameAccount.Busy) return;
+			// Picking the guest gives up a Google sign-in still waiting for the browser, then goes on once it has stopped.
+			if (GameAccount.Busy)
+			{
+				GameAccount.CancelSignIn();
+				while (GameAccount.Busy)
+				{
+					await System.Threading.Tasks.Task.Yield();
+					if (this == null) return;
+				}
+			}
 			UiBuilder.SetText(_signStatus, "Signing in…");
 			var ok = await GameAccount.SignInAsGuestAsync();
 			if (this == null) return;
@@ -421,8 +441,8 @@ namespace ITKamianets.Engine.Shell
 
 		void OnGameStarted(string scene)
 		{
-			Time.timeScale = 1f;
-			SceneManager.LoadScene(string.IsNullOrEmpty(scene) ? ShellConfig.Current.GameScene : scene);
+			// Through the flow, so it knows a game was loaded (the menu then shows its landing screen on the way back).
+			ShellFlow.LoadGame(scene);
 		}
 
 		void OnDisconnected(string reason)

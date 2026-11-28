@@ -86,7 +86,8 @@ namespace ITKamianets.Engine.Shell
 				var give = Time.unscaledTime + UpdateWaitSeconds;
 				while (updater.State == UpdateState.Checking && Time.unscaledTime < give) yield return null;
 
-				if (updater.State == UpdateState.Available && ShellUpdates.CanSelfUpdate)
+				// A release that was already tried is not installed again on every start; the Update button opens its page.
+				if (updater.CanInstallQuietly && ShellUpdates.CanSelfUpdate)
 				{
 					SetStatus("Updating to " + (updater.Latest != null ? updater.Latest.Version : "the newest version") + "…");
 					_progressBack.SetActive(true);

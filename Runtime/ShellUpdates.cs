@@ -8,6 +8,12 @@ namespace ITKamianets.Engine.Shell
 	{
 		static AutoUpdater _updater;
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		static void ResetStatics()
+		{
+			_updater = null;
+		}
+
 		public static AutoUpdater Updater
 		{
 			get

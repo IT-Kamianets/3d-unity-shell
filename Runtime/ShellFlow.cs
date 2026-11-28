@@ -38,9 +38,24 @@ namespace ITKamianets.Engine.Shell
 
 		public static void LoadGame()
 		{
+			LoadGame(null);
+		}
+
+		/// <summary>Loads a game scene (the configured one when <paramref name="scene"/> is empty), as the host's start does.</summary>
+		public static void LoadGame(string scene)
+		{
 			GameLoaded = true;
 			Time.timeScale = 1f;
-			SceneManager.LoadScene(ShellConfig.Current.GameScene);
+			SceneManager.LoadScene(string.IsNullOrEmpty(scene) ? ShellConfig.Current.GameScene : scene);
+		}
+
+		// Enter Play Mode without a domain reload keeps statics: each play session starts as a fresh run.
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		static void ResetStatics()
+		{
+			Booted = false;
+			GameLoaded = false;
+			BeforeQuit = null;
 		}
 
 		/// <summary>Leaves the game scene for the landing screen, closing any session.</summary>

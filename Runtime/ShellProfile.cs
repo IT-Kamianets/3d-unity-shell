@@ -15,6 +15,11 @@ namespace ITKamianets.Engine.Shell
 		public bool autoUpdate = true;
 		/// <summary>The sign-in screen has been shown once; a player who chose to play offline is not asked again.</summary>
 		public bool accountAsked;
+		/// <summary>The lord's name last copied from Lords. While <see cref="name"/> is this, the name belongs to the account and is not edited here.</summary>
+		public string syncedName = "";
+
+		/// <summary>True while the name comes from the signed-in lord: Profile shows it but does not let it be edited.</summary>
+		public bool NameIsSynced => !string.IsNullOrEmpty(syncedName) && name == syncedName && ITKamianets.Engine.Account.GameAccount.IsSignedIn && !ITKamianets.Engine.Account.GameAccount.IsGuest;
 
 		static ShellProfile _current;
 
@@ -58,6 +63,7 @@ namespace ITKamianets.Engine.Shell
 		}
 
 		/// <summary>Forgets the loaded profile so the next <see cref="Current"/> reads it again. For tests.</summary>
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
 		public static void Reset()
 		{
 			_current = null;

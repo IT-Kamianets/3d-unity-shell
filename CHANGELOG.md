@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Fixes from the November 2026 code review:
+
+- Sign-out forgets the lord's class, the name copied from Lords and the sign-in answer. The lord's name is cleaned and read-only in Profile.
+- The Profile account button shows errors, is disabled while busy and stops after a scene change. Guest and Back cancel a waiting Google sign-in; the Google button is hidden where Google is not available.
+- The name is saved when the player leaves the field. The host's start goes through `ShellFlow.LoadGame(scene)`. Statics reset on play start; the menu keeps its NetSession.
+- Boot does not reinstall a release that was tried before. Android version codes are major*1000000 + minor*1000 + patch; orientation and architectures can be chosen; `SetBuildOrder` uses the paths the scenes were built at.
+- The OAuth file is copied only when the game ignores it in git, and never over a different copy unless asked. Building the shell scenes asks to save an unsaved scene first.
+
 ## 0.1.0
 
 - Boot (splash, update), Menu (landing, onboarding, lobby, profile) and in-game chrome (top bar, place tabs), after the Lords app's structure.

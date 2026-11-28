@@ -19,6 +19,7 @@ namespace ITKamianets.Engine.Shell
 		readonly Text _updateLine;
 		readonly Text _autoLabel;
 		Text _accountLabel;
+		Button _accountButton;
 		Button _updateButton;
 		Action<int> _showColour;
 		InputField _name;
@@ -31,10 +32,15 @@ namespace ITKamianets.Engine.Shell
 
 			ui.Label("Title", Root.transform, title, 64, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.88f), new Vector2(0.95f, 0.98f), config.Accent);
 			ui.Label("NameLabel", Root.transform, "Name", 32, TextAnchor.LowerLeft, new Vector2(0.08f, 0.78f), new Vector2(0.92f, 0.84f), ShellUi.Muted);
-			_name = ShellUi.Input(ui, "Name", Root.transform, new Vector2(0.08f, 0.68f), new Vector2(0.92f, 0.78f), ShellProfile.Current.name, "Your name", 16, value =>
+			// Saved once the player leaves the field, not on every keystroke.
+			_name = ShellUi.Input(ui, "Name", Root.transform, new Vector2(0.08f, 0.68f), new Vector2(0.92f, 0.78f), ShellProfile.Current.name, "Your name", 16, null, value =>
 			{
-				ShellProfile.Current.name = ShellProfile.CleanName(value);
-				ShellProfile.Current.Save();
+				var profile = ShellProfile.Current;
+				if (profile.NameIsSynced) return;
+				var clean = ShellProfile.CleanName(value);
+				if (clean == profile.name) return;
+				profile.name = clean;
+				profile.Save();
 			});
 
 			ui.Label("ColourLabel", Root.transform, "Colour", 32, TextAnchor.LowerLeft, new Vector2(0.08f, 0.60f), new Vector2(0.92f, 0.66f), ShellUi.Muted);
@@ -57,8 +63,8 @@ namespace ITKamianets.Engine.Shell
 
 			if (ShellConfig.Current.Accounts)
 			{
-				var account = ui.Button("", Root.transform, new Vector2(0.52f, 0.37f), new Vector2(0.92f, 0.47f), OnAccountButton);
-				_accountLabel = account.GetComponentInChildren<Text>();
+				_accountButton = ui.Button("", Root.transform, new Vector2(0.52f, 0.37f), new Vector2(0.92f, 0.47f), OnAccountButton);
+				_accountLabel = _accountButton.GetComponentInChildren<Text>();
 				_accountLabel.fontSize = 24;
 			}
 
@@ -82,12 +88,16 @@ namespace ITKamianets.Engine.Shell
 		public void Refresh()
 		{
 			if (_name != null && !_name.isFocused) _name.SetTextWithoutNotify(ShellProfile.Current.name);
+			// The lord's name from Lords is shown, not edited here: it changes in Lords.
+			if (_name != null) _name.interactable = !ShellProfile.Current.NameIsSynced;
 			_showColour?.Invoke(ShellProfile.Current.colour);
 			UiBuilder.SetText(_autoLabel, "Update by itself: " + (ShellProfile.Current.autoUpdate ? "On" : "Off"));
 
 			if (_accountLabel != null)
 			{
-				UiBuilder.SetText(_accountLabel, !GameAccount.IsSignedIn ? "Sign in as guest" : GameAccount.IsGuest ? (GameAccount.GoogleAvailable ? "Sign in with Google" : "Guest account") : "Sign out");
+				UiBuilder.SetText(_accountLabel, GameAccount.Busy ? "Signing in…" : !GameAccount.IsSignedIn ? "Sign in as guest" : GameAccount.IsGuest ? (GameAccount.GoogleAvailable ? "Sign in with Google" : "Guest account") : "Sign out");
+				// A guest without Google on this device has nothing to press; nobody presses twice while signing in.
+				_accountButton.interactable = !GameAccount.Busy && !(GameAccount.IsSignedIn && GameAccount.IsGuest && !GameAccount.GoogleAvailable);
 			}
 
 			var updater = ShellUpdates.Updater;
@@ -120,15 +130,28 @@ namespace ITKamianets.Engine.Shell
 
 		async void OnAccountButton()
 		{
-			if (!GameAccount.IsSignedIn) await GameAccount.SignInAsGuestAsync();
-			else if (GameAccount.IsGuest) { if (GameAccount.GoogleAvailable) await GameAccount.SignInWithGoogleAsync(); }
+			if (GameAccount.Busy) return;
+			var ok = true;
+			if (!GameAccount.IsSignedIn) ok = await StartWork(GameAccount.SignInAsGuestAsync());
+			else if (GameAccount.IsGuest) { if (GameAccount.GoogleAvailable) ok = await StartWork(GameAccount.SignInWithGoogleAsync()); }
 			else GameAccount.SignOut();
-			if (ShellProfile.Current != null && GameAccount.IsSignedIn && string.IsNullOrWhiteSpace(ShellProfile.Current.name) && !string.IsNullOrWhiteSpace(GameAccount.DisplayName))
+
+			// The scene may have changed while the browser was open: this panel is gone then.
+			if (Root == null) return;
+			if (ok && ShellProfile.Current != null && GameAccount.IsSignedIn && string.IsNullOrWhiteSpace(ShellProfile.Current.name) && !string.IsNullOrWhiteSpace(GameAccount.DisplayName))
 			{
 				ShellProfile.Current.name = ShellProfile.CleanName(GameAccount.DisplayName);
 				ShellProfile.Current.Save();
 			}
 			Refresh();
+			if (!ok && !string.IsNullOrEmpty(GameAccount.LastError)) UiBuilder.SetText(_updateLine, GameAccount.LastError);
+		}
+
+		/// <summary>Shows the button as busy while the sign-in runs.</summary>
+		async System.Threading.Tasks.Task<bool> StartWork(System.Threading.Tasks.Task<bool> work)
+		{
+			Refresh();
+			return await work;
 		}
 
 		void OnUpdateButton()
