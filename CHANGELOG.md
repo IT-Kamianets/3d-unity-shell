@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 Fixes from the November 2026 code review:
 
@@ -9,6 +9,10 @@ Fixes from the November 2026 code review:
 - The name is saved when the player leaves the field. The host's start goes through `ShellFlow.LoadGame(scene)`. Statics reset on play start; the menu keeps its NetSession.
 - Boot does not reinstall a release that was tried before. Android version codes are major*1000000 + minor*1000 + patch; orientation and architectures can be chosen; `SetBuildOrder` uses the paths the scenes were built at.
 - The OAuth file is copied only when the game ignores it in git, and never over a different copy unless asked. Building the shell scenes asks to save an unsaved scene first.
+- **Breaking:** `ShellLord` is now `ShellIdentity`, with a `Source` the game sets (Temnorid games get it from `temnorid-shell`). `ShellConfig` defaults are neutral (title "Game", a blue accent); the Lords wording moved to `ShellConfig.AccountHint`.
+- Every shell text goes through `ShellText` (by English text: `Overrides` or `Translate`), so games can show the shell in their language.
+- Panel, bar and text colours come from `ShellConfig`. `ShellSceneKit.OauthSourcePath` (default `~/.itkp/google-oauth-desktop.json`) replaces the fixed `~/.temnorid` path.
+- Engine dependencies are declared in `package.json`, so a registry resolves the whole tree.
 
 ## 0.1.0
 

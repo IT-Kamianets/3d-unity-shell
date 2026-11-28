@@ -27,13 +27,15 @@ namespace ITKamianets.Engine.Shell
 		public ShellProfilePanel(UiBuilder ui, Transform parent, string title, Action onBack, string backLabel = "Back", Action onLeave = null, string leaveLabel = "Main menu")
 		{
 			_ui = ui;
+			backLabel = ShellText.T(backLabel);
+			leaveLabel = ShellText.T(leaveLabel);
 			var config = ShellConfig.Current;
 			Root = UiBuilder.Box("Profile", parent, new Vector2(0.28f, 0.1f), new Vector2(0.72f, 0.9f), ShellUi.Panel);
 
 			ui.Label("Title", Root.transform, title, 64, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.88f), new Vector2(0.95f, 0.98f), config.Accent);
-			ui.Label("NameLabel", Root.transform, "Name", 32, TextAnchor.LowerLeft, new Vector2(0.08f, 0.78f), new Vector2(0.92f, 0.84f), ShellUi.Muted);
+			ui.Label("NameLabel", Root.transform, ShellText.T("Name"), 32, TextAnchor.LowerLeft, new Vector2(0.08f, 0.78f), new Vector2(0.92f, 0.84f), ShellUi.Muted);
 			// Saved once the player leaves the field, not on every keystroke.
-			_name = ShellUi.Input(ui, "Name", Root.transform, new Vector2(0.08f, 0.68f), new Vector2(0.92f, 0.78f), ShellProfile.Current.name, "Your name", 16, null, value =>
+			_name = ShellUi.Input(ui, "Name", Root.transform, new Vector2(0.08f, 0.68f), new Vector2(0.92f, 0.78f), ShellProfile.Current.name, ShellText.T("Your name"), 16, null, value =>
 			{
 				var profile = ShellProfile.Current;
 				if (profile.NameIsSynced) return;
@@ -43,7 +45,7 @@ namespace ITKamianets.Engine.Shell
 				profile.Save();
 			});
 
-			ui.Label("ColourLabel", Root.transform, "Colour", 32, TextAnchor.LowerLeft, new Vector2(0.08f, 0.60f), new Vector2(0.92f, 0.66f), ShellUi.Muted);
+			ui.Label("ColourLabel", Root.transform, ShellText.T("Colour"), 32, TextAnchor.LowerLeft, new Vector2(0.08f, 0.60f), new Vector2(0.92f, 0.66f), ShellUi.Muted);
 			_showColour = ShellUi.Swatches(Root.transform, new Vector2(0.08f, 0.50f), new Vector2(0.92f, 0.60f), config.PlayerColours, ShellProfile.Current.colour, index =>
 			{
 				ShellProfile.Current.colour = index;
@@ -68,7 +70,7 @@ namespace ITKamianets.Engine.Shell
 				_accountLabel.fontSize = 24;
 			}
 
-			_updateButton = ui.Button("Check for updates", Root.transform, new Vector2(0.08f, 0.25f), new Vector2(0.92f, 0.35f), OnUpdateButton);
+			_updateButton = ui.Button(ShellText.T("Check for updates"), Root.transform, new Vector2(0.08f, 0.25f), new Vector2(0.92f, 0.35f), OnUpdateButton);
 			_updateButton.GetComponentInChildren<Text>().fontSize = 30;
 			_updateLine = ui.Label("UpdateLine", Root.transform, "", 28, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.17f), new Vector2(0.95f, 0.24f), ShellUi.Muted);
 
@@ -88,39 +90,39 @@ namespace ITKamianets.Engine.Shell
 		public void Refresh()
 		{
 			if (_name != null && !_name.isFocused) _name.SetTextWithoutNotify(ShellProfile.Current.name);
-			// The lord's name from Lords is shown, not edited here: it changes in Lords.
+			// A name that comes from the account is shown, not edited here: it changes where the account keeps it.
 			if (_name != null) _name.interactable = !ShellProfile.Current.NameIsSynced;
 			_showColour?.Invoke(ShellProfile.Current.colour);
-			UiBuilder.SetText(_autoLabel, "Update by itself: " + (ShellProfile.Current.autoUpdate ? "On" : "Off"));
+			UiBuilder.SetText(_autoLabel, ShellText.T("Update by itself: ") + (ShellProfile.Current.autoUpdate ? ShellText.T("On") : ShellText.T("Off")));
 
 			if (_accountLabel != null)
 			{
-				UiBuilder.SetText(_accountLabel, GameAccount.Busy ? "Signing in…" : !GameAccount.IsSignedIn ? "Sign in as guest" : GameAccount.IsGuest ? (GameAccount.GoogleAvailable ? "Sign in with Google" : "Guest account") : "Sign out");
+				UiBuilder.SetText(_accountLabel, GameAccount.Busy ? ShellText.T("Signing in…") : !GameAccount.IsSignedIn ? ShellText.T("Sign in as guest") : GameAccount.IsGuest ? (GameAccount.GoogleAvailable ? ShellText.T("Sign in with Google") : ShellText.T("Guest account")) : ShellText.T("Sign out"));
 				// A guest without Google on this device has nothing to press; nobody presses twice while signing in.
 				_accountButton.interactable = !GameAccount.Busy && !(GameAccount.IsSignedIn && GameAccount.IsGuest && !GameAccount.GoogleAvailable);
 			}
 
 			var updater = ShellUpdates.Updater;
-			var version = "Version " + ShellConfig.Current.Version;
+			var version = ShellText.T("Version ") + ShellConfig.Current.Version;
 			switch (updater.State)
 			{
 				case UpdateState.Checking:
 					UiBuilder.SetText(_updateLine, version + "  ·  checking…");
 					break;
 				case UpdateState.Available:
-					UiBuilder.SetText(_updateLine, version + "  ·  " + (updater.Latest != null ? updater.Latest.Version : "newer") + " is available");
-					UiBuilder.SetText(_updateButton.GetComponentInChildren<Text>(), "Update now");
+					UiBuilder.SetText(_updateLine, version + "  ·  " + (updater.Latest != null ? updater.Latest.Version : ShellText.T("newer")) + ShellText.T(" is available"));
+					UiBuilder.SetText(_updateButton.GetComponentInChildren<Text>(), ShellText.T("Update now"));
 					break;
 				case UpdateState.Downloading:
 					UiBuilder.SetText(_updateLine, version + "  ·  downloading " + Mathf.RoundToInt(updater.Progress * 100f) + "%");
 					break;
 				case UpdateState.UpToDate:
 					UiBuilder.SetText(_updateLine, version + "  ·  up to date");
-					UiBuilder.SetText(_updateButton.GetComponentInChildren<Text>(), "Check for updates");
+					UiBuilder.SetText(_updateButton.GetComponentInChildren<Text>(), ShellText.T("Check for updates"));
 					break;
 				case UpdateState.Failed:
 					UiBuilder.SetText(_updateLine, version + "  ·  could not check (offline?)");
-					UiBuilder.SetText(_updateButton.GetComponentInChildren<Text>(), "Check for updates");
+					UiBuilder.SetText(_updateButton.GetComponentInChildren<Text>(), ShellText.T("Check for updates"));
 					break;
 				default:
 					UiBuilder.SetText(_updateLine, version);
@@ -158,7 +160,7 @@ namespace ITKamianets.Engine.Shell
 		{
 			var updater = ShellUpdates.Updater;
 			if (updater.State == UpdateState.Available) updater.Install();
-			else if (string.IsNullOrEmpty(ShellConfig.Current.Repo)) UiBuilder.SetText(_updateLine, "Updates are not set up for this build.");
+			else if (string.IsNullOrEmpty(ShellConfig.Current.Repo)) UiBuilder.SetText(_updateLine, ShellText.T("Updates are not set up for this build."));
 			else updater.Check();
 			Refresh();
 		}

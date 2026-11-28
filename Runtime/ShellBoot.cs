@@ -76,12 +76,12 @@ namespace ITKamianets.Engine.Shell
 			SetStatus("");
 
 			// Who was playing last time, in the background: the splash does not wait for the network for this.
-			if (ShellConfig.Current.Accounts) _ = ShellLord.RestoreAndSyncAsync();
+			if (ShellConfig.Current.Accounts) _ = ShellIdentity.RestoreAndSyncAsync();
 
 			var updater = ShellUpdates.Updater;
 			if (profile.autoUpdate && !string.IsNullOrEmpty(ShellConfig.Current.Repo))
 			{
-				SetStatus("Checking for updates…");
+				SetStatus(ShellText.T("Checking for updates…"));
 				ShellUpdates.CheckIfPossible();
 				var give = Time.unscaledTime + UpdateWaitSeconds;
 				while (updater.State == UpdateState.Checking && Time.unscaledTime < give) yield return null;
@@ -89,7 +89,7 @@ namespace ITKamianets.Engine.Shell
 				// A release that was already tried is not installed again on every start; the Update button opens its page.
 				if (updater.CanInstallQuietly && ShellUpdates.CanSelfUpdate)
 				{
-					SetStatus("Updating to " + (updater.Latest != null ? updater.Latest.Version : "the newest version") + "…");
+					SetStatus(ShellText.T("Updating to ") + (updater.Latest != null ? updater.Latest.Version : ShellText.T("the newest version")) + "…");
 					_progressBack.SetActive(true);
 					updater.Install();
 					while (updater.State == UpdateState.Downloading || updater.State == UpdateState.Installing)

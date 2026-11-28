@@ -15,7 +15,7 @@ namespace ITKamianets.Engine.Shell
 		public bool autoUpdate = true;
 		/// <summary>The sign-in screen has been shown once; a player who chose to play offline is not asked again.</summary>
 		public bool accountAsked;
-		/// <summary>The lord's name last copied from Lords. While <see cref="name"/> is this, the name belongs to the account and is not edited here.</summary>
+		/// <summary>The name last copied from the account (<see cref="ShellIdentity"/>). While <see cref="name"/> is this, the name belongs to the account and is not edited here.</summary>
 		public string syncedName = "";
 
 		/// <summary>True while the name comes from the signed-in lord: Profile shows it but does not let it be edited.</summary>

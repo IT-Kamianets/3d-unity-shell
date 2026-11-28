@@ -75,7 +75,7 @@ namespace ITKamianets.Engine.Shell
 
 			ShellFlow.Begin();
 			if (!ShellFlow.Booted) ShellUpdates.CheckIfPossible();
-			if (config.Accounts) _ = ShellLord.RestoreAndSyncAsync();
+			if (config.Accounts) _ = ShellIdentity.RestoreAndSyncAsync();
 
 			UiBuilder.EnsureEventSystem(transform);
 			_canvas = UiBuilder.CreateCanvas(transform, "MenuCanvas");
@@ -88,7 +88,7 @@ namespace ITKamianets.Engine.Shell
 			BuildLanding(root);
 			BuildSign(root);
 			BuildOnboarding(root);
-			_profile = new ShellProfilePanel(_ui, root, "Profile", () => Show(Screen.Landing));
+			_profile = new ShellProfilePanel(_ui, root, ShellText.T("Profile"), () => Show(Screen.Landing));
 			BuildLobby(root);
 			NetSession.Instance.Leave();
 
@@ -133,25 +133,25 @@ namespace ITKamianets.Engine.Shell
 
 			var top = 0.58f;
 			const float step = 0.12f;
-			ShellUi.Primary(_ui, "Play", _landing.transform, new Vector2(0.36f, top - 0.1f), new Vector2(0.64f, top), OnPlay);
+			ShellUi.Primary(_ui, ShellText.T("Play"), _landing.transform, new Vector2(0.36f, top - 0.1f), new Vector2(0.64f, top), OnPlay);
 			top -= step;
 			if (config.Multiplayer)
 			{
-				_ui.Button("Play with others", _landing.transform, new Vector2(0.36f, top - 0.1f), new Vector2(0.64f, top), OnMultiplayer);
+				_ui.Button(ShellText.T("Play with others"), _landing.transform, new Vector2(0.36f, top - 0.1f), new Vector2(0.64f, top), OnMultiplayer);
 				top -= step;
 			}
 			if (config.Profile)
 			{
-			_ui.Button("Profile", _landing.transform, new Vector2(0.36f, top - 0.1f), new Vector2(0.64f, top), () => Show(Screen.Profile));
+			_ui.Button(ShellText.T("Profile"), _landing.transform, new Vector2(0.36f, top - 0.1f), new Vector2(0.64f, top), () => Show(Screen.Profile));
 				top -= step;
 			}
 			if (!Application.isMobilePlatform)
-				_ui.Button("Quit", _landing.transform, new Vector2(0.36f, top - 0.1f), new Vector2(0.64f, top), Quit);
+				_ui.Button(ShellText.T("Quit"), _landing.transform, new Vector2(0.36f, top - 0.1f), new Vector2(0.64f, top), Quit);
 
 			_accountLine = _ui.Label("Account", _landing.transform, "", 26, TextAnchor.LowerLeft, new Vector2(0.02f, 0.06f), new Vector2(0.4f, 0.11f), ShellUi.Muted);
 			_ui.Label("Version", _landing.transform, "v" + config.Version, 26, TextAnchor.LowerLeft, new Vector2(0.02f, 0.01f), new Vector2(0.3f, 0.06f), ShellUi.Muted);
 			_updateBanner = _ui.Label("Update", _landing.transform, "", 28, TextAnchor.MiddleRight, new Vector2(0.45f, 0.01f), new Vector2(0.78f, 0.07f), ShellConfig.Current.Accent);
-			_updateButton = _ui.Button("Update", _landing.transform, new Vector2(0.8f, 0.012f), new Vector2(0.98f, 0.068f), () => ShellUpdates.Updater.Install());
+			_updateButton = _ui.Button(ShellText.T("Update"), _landing.transform, new Vector2(0.8f, 0.012f), new Vector2(0.98f, 0.068f), () => ShellUpdates.Updater.Install());
 			_updateButton.GetComponentInChildren<Text>().fontSize = 28;
 			_updateButton.gameObject.SetActive(false);
 		}
@@ -160,7 +160,7 @@ namespace ITKamianets.Engine.Shell
 
 		void OnMultiplayer() => Proceed(true);
 
-		// Lords' order: sign in (once), onboarding (once), then the places.
+		// The order: sign in (once), onboarding (once), then the places.
 		void Proceed(bool multiplayer)
 		{
 			var profile = ShellProfile.Current;
@@ -187,17 +187,17 @@ namespace ITKamianets.Engine.Shell
 		{
 			var config = ShellConfig.Current;
 			_sign = UiBuilder.Box("Sign", root, new Vector2(0.28f, 0.14f), new Vector2(0.72f, 0.86f), ShellUi.Panel);
-			_signTitle = _ui.Label("Title", _sign.transform, "Welcome", 64, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.84f), new Vector2(0.95f, 0.97f), config.Accent);
+			_signTitle = _ui.Label("Title", _sign.transform, ShellText.T("Welcome"), 64, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.84f), new Vector2(0.95f, 0.97f), config.Accent);
 			_signHint = _ui.Label("Hint", _sign.transform, "", 28, TextAnchor.MiddleCenter, new Vector2(0.08f, 0.66f), new Vector2(0.92f, 0.83f), ShellUi.Muted, true);
-			var google = ShellUi.Primary(_ui, "Sign in with Google", _sign.transform, new Vector2(0.12f, 0.5f), new Vector2(0.88f, 0.63f), OnGoogle);
+			var google = ShellUi.Primary(_ui, ShellText.T("Sign in with Google"), _sign.transform, new Vector2(0.12f, 0.5f), new Vector2(0.88f, 0.63f), OnGoogle);
 			google.GetComponentInChildren<Text>().fontSize = 32;
 			google.gameObject.name = "GoogleButton";
 			_googleButton = google;
-			var guest = _ui.Button("Continue as a guest", _sign.transform, new Vector2(0.12f, 0.34f), new Vector2(0.88f, 0.47f), OnGuest);
+			var guest = _ui.Button(ShellText.T("Continue as a guest"), _sign.transform, new Vector2(0.12f, 0.34f), new Vector2(0.88f, 0.47f), OnGuest);
 			guest.GetComponentInChildren<Text>().fontSize = 32;
 			guest.gameObject.name = "GuestButton";
 			_signStatus = _ui.Label("Status", _sign.transform, "", 26, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.2f), new Vector2(0.95f, 0.32f), ShellUi.Bad, true);
-			_signBack = _ui.Button("Back", _sign.transform, new Vector2(0.3f, 0.04f), new Vector2(0.7f, 0.14f), () =>
+			_signBack = _ui.Button(ShellText.T("Back"), _sign.transform, new Vector2(0.3f, 0.04f), new Vector2(0.7f, 0.14f), () =>
 			{
 				// Going back gives up a Google sign-in still waiting for the browser.
 				GameAccount.CancelSignIn();
@@ -209,8 +209,8 @@ namespace ITKamianets.Engine.Shell
 		/// <summary>Fills the sign-in screen for how it was reached: the welcome at first start, or the gate in front of Play.</summary>
 		void PrepareSign()
 		{
-			UiBuilder.SetText(_signTitle, _welcome ? "Welcome" : "Sign in");
-			UiBuilder.SetText(_signHint, (_welcome ? ShellConfig.Current.Title + ": sign in" : "Sign in") + " with the same Google account as in Lords, or continue as a guest." + (ShellConfig.Current.Profile ? " You can sign in later from Profile and keep your progress." : ""));
+			UiBuilder.SetText(_signTitle, _welcome ? ShellText.T("Welcome") : ShellText.T("Sign in"));
+			UiBuilder.SetText(_signHint, (_welcome ? ShellConfig.Current.Title + ShellText.T(": sign in") : ShellText.T("Sign in")) + ShellText.T(ShellConfig.Current.AccountHint) + (ShellConfig.Current.Profile ? ShellText.T(" You can sign in later from Profile and keep your progress.") : ""));
 			UiBuilder.SetText(_signStatus, "");
 			_signBack.gameObject.SetActive(!_welcome);
 			// No Google client on this platform: offer only what works.
@@ -220,7 +220,7 @@ namespace ITKamianets.Engine.Shell
 		async void OnGoogle()
 		{
 			if (GameAccount.Busy) return;
-			UiBuilder.SetText(_signStatus, GameAccount.GoogleAvailable ? "Finish signing in in your browser…" : "Google sign-in is not set up on this device yet. Play as a guest for now.");
+			UiBuilder.SetText(_signStatus, GameAccount.GoogleAvailable ? ShellText.T("Finish signing in in your browser…") : ShellText.T("Google sign-in is not set up on this device yet. Play as a guest for now."));
 			if (!GameAccount.GoogleAvailable) return;
 			var ok = await GameAccount.SignInWithGoogleAsync();
 			if (this == null) return;
@@ -240,7 +240,7 @@ namespace ITKamianets.Engine.Shell
 					if (this == null) return;
 				}
 			}
-			UiBuilder.SetText(_signStatus, "Signing in…");
+			UiBuilder.SetText(_signStatus, ShellText.T("Signing in…"));
 			var ok = await GameAccount.SignInAsGuestAsync();
 			if (this == null) return;
 			if (ok) SignedIn();
@@ -248,7 +248,7 @@ namespace ITKamianets.Engine.Shell
 			{
 				// No connection is not a reason to stop the player: they play offline and are asked again next time.
 				_offlineThisRun = true;
-				UiBuilder.SetText(_signStatus, "No connection, so you play offline this time.");
+				UiBuilder.SetText(_signStatus, ShellText.T("No connection, so you play offline this time."));
 				Continue();
 			}
 		}
@@ -264,23 +264,23 @@ namespace ITKamianets.Engine.Shell
 		}
 
 		/// <summary>
-		/// A player signed in with Google already has a name (their Google name, and a lord's name in Lords), so the "Who is playing?"
+		/// A player signed in with Google already has a name (their Google name, or the name their account has elsewhere), so the "Who is playing?"
 		/// screen is for guests and offline players only. Their profile is filled in from the account and marked as done.
 		/// </summary>
 		static void AdoptAccount()
 		{
 			if (!GameAccount.IsSignedIn || GameAccount.IsGuest) return;
 			var profile = ShellProfile.Current;
-			_ = ShellLord.SyncAsync();
+			_ = ShellIdentity.SyncAsync();
 			if (profile.onboarded && !string.IsNullOrWhiteSpace(profile.name)) return;
 
 			var name = ShellProfile.CleanName(GameAccount.DisplayName);
 			if (string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(GameAccount.Email)) name = ShellProfile.CleanName(GameAccount.Email.Split('@')[0]);
-			if (string.IsNullOrWhiteSpace(profile.name)) profile.name = string.IsNullOrEmpty(name) ? "Player" : name;
+			if (string.IsNullOrWhiteSpace(profile.name)) profile.name = string.IsNullOrEmpty(name) ? ShellText.T("Player") : name;
 			profile.onboarded = true;
 			profile.accountAsked = true;
 			profile.Save();
-			_ = ShellLord.SyncAsync();
+			_ = ShellIdentity.SyncAsync();
 		}
 
 		void Continue()
@@ -319,19 +319,19 @@ namespace ITKamianets.Engine.Shell
 		{
 			var config = ShellConfig.Current;
 			_onboarding = UiBuilder.Box("Onboarding", root, new Vector2(0.28f, 0.14f), new Vector2(0.72f, 0.86f), ShellUi.Panel);
-			_ui.Label("Title", _onboarding.transform, "Who is playing?", 64, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.84f), new Vector2(0.95f, 0.97f), config.Accent);
-			_ui.Label("Hint", _onboarding.transform, "Pick a name and a colour. You can change them later in Profile.", 28, TextAnchor.MiddleCenter, new Vector2(0.08f, 0.72f), new Vector2(0.92f, 0.83f), ShellUi.Muted, true);
+			_ui.Label("Title", _onboarding.transform, ShellText.T("Who is playing?"), 64, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.84f), new Vector2(0.95f, 0.97f), config.Accent);
+			_ui.Label("Hint", _onboarding.transform, ShellText.T("Pick a name and a colour. You can change them later in Profile."), 28, TextAnchor.MiddleCenter, new Vector2(0.08f, 0.72f), new Vector2(0.92f, 0.83f), ShellUi.Muted, true);
 
 			var profile = ShellProfile.Current;
 			if (string.IsNullOrWhiteSpace(profile.name)) profile.name = "";
-			var field = ShellUi.Input(_ui, "Name", _onboarding.transform, new Vector2(0.08f, 0.58f), new Vector2(0.92f, 0.7f), profile.name, "Your name", 16, value => ShellProfile.Current.name = ShellProfile.CleanName(value));
+			var field = ShellUi.Input(_ui, "Name", _onboarding.transform, new Vector2(0.08f, 0.58f), new Vector2(0.92f, 0.7f), profile.name, ShellText.T("Your name"), 16, value => ShellProfile.Current.name = ShellProfile.CleanName(value));
 			var show = (System.Action<int>)null;
 			show = ShellUi.Swatches(_onboarding.transform, new Vector2(0.08f, 0.42f), new Vector2(0.92f, 0.54f), config.PlayerColours, profile.colour, index =>
 			{
 				ShellProfile.Current.colour = index;
 				show(index);
 			});
-			ShellUi.Primary(_ui, "Continue", _onboarding.transform, new Vector2(0.25f, 0.2f), new Vector2(0.75f, 0.32f), () =>
+			ShellUi.Primary(_ui, ShellText.T("Continue"), _onboarding.transform, new Vector2(0.25f, 0.2f), new Vector2(0.75f, 0.32f), () =>
 			{
 				var current = ShellProfile.Current;
 				current.name = ShellProfile.CleanName(field.text);
@@ -341,7 +341,7 @@ namespace ITKamianets.Engine.Shell
 				if (_afterOnboardingMultiplayer) Show(Screen.Lobby);
 				else ShellFlow.PlaySolo();
 			});
-			_ui.Button("Back", _onboarding.transform, new Vector2(0.35f, 0.06f), new Vector2(0.65f, 0.16f), () => Show(Screen.Landing)).GetComponentInChildren<Text>().fontSize = 30;
+			_ui.Button(ShellText.T("Back"), _onboarding.transform, new Vector2(0.35f, 0.06f), new Vector2(0.65f, 0.16f), () => Show(Screen.Landing)).GetComponentInChildren<Text>().fontSize = 30;
 		}
 
 		// ---------------------------------------------------------------- lobby
@@ -351,17 +351,17 @@ namespace ITKamianets.Engine.Shell
 			var config = ShellConfig.Current;
 
 			_lobbyChoose = UiBuilder.Box("LobbyChoose", root, new Vector2(0.28f, 0.1f), new Vector2(0.72f, 0.9f), ShellUi.Panel);
-			_ui.Label("Title", _lobbyChoose.transform, "Play with others", 64, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.88f), new Vector2(0.95f, 0.98f), config.Accent);
-			_ui.Button("Host a game here", _lobbyChoose.transform, new Vector2(0.1f, 0.72f), new Vector2(0.9f, 0.84f), OnHostDirect).GetComponentInChildren<Text>().fontSize = 30;
-			_ui.Label("HostHint", _lobbyChoose.transform, "Friends on the same network join with the address it shows.", 24, TextAnchor.MiddleCenter, new Vector2(0.1f, 0.66f), new Vector2(0.9f, 0.72f), ShellUi.Muted, true);
-			_ui.Button("Host online (a short code)", _lobbyChoose.transform, new Vector2(0.1f, 0.52f), new Vector2(0.9f, 0.64f), OnHostOnline).GetComponentInChildren<Text>().fontSize = 30;
-			_joinField = ShellUi.Input(_ui, "Join", _lobbyChoose.transform, new Vector2(0.1f, 0.36f), new Vector2(0.9f, 0.46f), "", "Address or code of a game", 40);
-			_ui.Button("Join", _lobbyChoose.transform, new Vector2(0.1f, 0.24f), new Vector2(0.9f, 0.34f), OnJoin).GetComponentInChildren<Text>().fontSize = 30;
+			_ui.Label("Title", _lobbyChoose.transform, ShellText.T("Play with others"), 64, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.88f), new Vector2(0.95f, 0.98f), config.Accent);
+			_ui.Button(ShellText.T("Host a game here"), _lobbyChoose.transform, new Vector2(0.1f, 0.72f), new Vector2(0.9f, 0.84f), OnHostDirect).GetComponentInChildren<Text>().fontSize = 30;
+			_ui.Label("HostHint", _lobbyChoose.transform, ShellText.T("Friends on the same network join with the address it shows."), 24, TextAnchor.MiddleCenter, new Vector2(0.1f, 0.66f), new Vector2(0.9f, 0.72f), ShellUi.Muted, true);
+			_ui.Button(ShellText.T("Host online (a short code)"), _lobbyChoose.transform, new Vector2(0.1f, 0.52f), new Vector2(0.9f, 0.64f), OnHostOnline).GetComponentInChildren<Text>().fontSize = 30;
+			_joinField = ShellUi.Input(_ui, "Join", _lobbyChoose.transform, new Vector2(0.1f, 0.36f), new Vector2(0.9f, 0.46f), "", ShellText.T("Address or code of a game"), 40);
+			_ui.Button(ShellText.T("Join"), _lobbyChoose.transform, new Vector2(0.1f, 0.24f), new Vector2(0.9f, 0.34f), OnJoin).GetComponentInChildren<Text>().fontSize = 30;
 			_lobbyStatus = _ui.Label("Status", _lobbyChoose.transform, "", 26, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.15f), new Vector2(0.95f, 0.23f), ShellUi.Bad, true);
-			_ui.Button("Back", _lobbyChoose.transform, new Vector2(0.3f, 0.03f), new Vector2(0.7f, 0.13f), () => Show(Screen.Landing)).GetComponentInChildren<Text>().fontSize = 30;
+			_ui.Button(ShellText.T("Back"), _lobbyChoose.transform, new Vector2(0.3f, 0.03f), new Vector2(0.7f, 0.13f), () => Show(Screen.Landing)).GetComponentInChildren<Text>().fontSize = 30;
 
 			_lobbyRoom = UiBuilder.Box("LobbyRoom", root, new Vector2(0.28f, 0.06f), new Vector2(0.72f, 0.94f), ShellUi.Panel);
-			_ui.Label("Title", _lobbyRoom.transform, "Game room", 60, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.9f), new Vector2(0.95f, 0.99f), config.Accent);
+			_ui.Label("Title", _lobbyRoom.transform, ShellText.T("Game room"), 60, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.9f), new Vector2(0.95f, 0.99f), config.Accent);
 			_roomCode = _ui.Label("Code", _lobbyRoom.transform, "", 40, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.81f), new Vector2(0.95f, 0.9f), Color.white);
 			_roster = new Text[RosterLines];
 			for (var i = 0; i < RosterLines; i++)
@@ -370,11 +370,11 @@ namespace ITKamianets.Engine.Shell
 				_roster[i] = _ui.Label("Player" + i, _lobbyRoom.transform, "", 32, TextAnchor.MiddleLeft, new Vector2(0.12f, top - 0.06f), new Vector2(0.88f, top), Color.white);
 			}
 			_roomStatus = _ui.Label("Status", _lobbyRoom.transform, "", 26, TextAnchor.MiddleCenter, new Vector2(0.05f, 0.205f), new Vector2(0.95f, 0.27f), ShellUi.Muted, true);
-			_readyButton = _ui.Button("Ready", _lobbyRoom.transform, new Vector2(0.08f, 0.11f), new Vector2(0.48f, 0.2f), OnReady);
+			_readyButton = _ui.Button(ShellText.T("Ready"), _lobbyRoom.transform, new Vector2(0.08f, 0.11f), new Vector2(0.48f, 0.2f), OnReady);
 			_readyButton.GetComponentInChildren<Text>().fontSize = 30;
-			_startButton = ShellUi.Primary(_ui, "Start", _lobbyRoom.transform, new Vector2(0.52f, 0.11f), new Vector2(0.92f, 0.2f), OnStart);
+			_startButton = ShellUi.Primary(_ui, ShellText.T("Start"), _lobbyRoom.transform, new Vector2(0.52f, 0.11f), new Vector2(0.92f, 0.2f), OnStart);
 			_startButton.GetComponentInChildren<Text>().fontSize = 30;
-			_ui.Button("Leave", _lobbyRoom.transform, new Vector2(0.3f, 0.01f), new Vector2(0.7f, 0.1f), OnLeave).GetComponentInChildren<Text>().fontSize = 30;
+			_ui.Button(ShellText.T("Leave"), _lobbyRoom.transform, new Vector2(0.3f, 0.01f), new Vector2(0.7f, 0.1f), OnLeave).GetComponentInChildren<Text>().fontSize = 30;
 		}
 
 		void OnHostDirect()
@@ -388,7 +388,7 @@ namespace ITKamianets.Engine.Shell
 		async void OnHostOnline()
 		{
 			ShellProfile.Current.ApplyToNet();
-			UiBuilder.SetText(_lobbyStatus, "Opening an online game…");
+			UiBuilder.SetText(_lobbyStatus, ShellText.T("Opening an online game…"));
 			var ok = await NetSession.Instance.HostOnlineAsync();
 			if (this == null) return;
 			if (ok) Show(Screen.Lobby);
@@ -402,11 +402,11 @@ namespace ITKamianets.Engine.Shell
 			var text = _joinField.text.Trim();
 			if (text.Length == 0)
 			{
-				UiBuilder.SetText(_lobbyStatus, "Type the address or code first.");
+				UiBuilder.SetText(_lobbyStatus, ShellText.T("Type the address or code first."));
 				return;
 			}
 
-			UiBuilder.SetText(_lobbyStatus, "Connecting…");
+			UiBuilder.SetText(_lobbyStatus, ShellText.T("Connecting…"));
 			// An address has a dot or a colon in it; an online code is letters and digits only.
 			var direct = text.IndexOf('.') >= 0 || text.IndexOf(':') >= 0;
 			var ok = direct ? net.JoinDirect(text) : await net.JoinOnlineAsync(text);
@@ -459,8 +459,8 @@ namespace ITKamianets.Engine.Shell
 			_lobbyRoom.SetActive(inRoom);
 			if (!inRoom) return;
 
-			var join = net.ViaRelay ? "Code: " + net.JoinCode : "Address: " + net.JoinCode;
-			UiBuilder.SetText(_roomCode, net.IsHost ? join : net.Connecting ? "Connecting…" : "Joined " + net.JoinCode);
+			var join = net.ViaRelay ? ShellText.T("Code: ") + net.JoinCode : ShellText.T("Address: ") + net.JoinCode;
+			UiBuilder.SetText(_roomCode, net.IsHost ? join : net.Connecting ? ShellText.T("Connecting…") : ShellText.T("Joined ") + net.JoinCode);
 			for (var i = 0; i < _roster.Length; i++)
 			{
 				if (i < net.Players.Count)
@@ -476,14 +476,14 @@ namespace ITKamianets.Engine.Shell
 			}
 
 			var me = net.Local;
-			UiBuilder.SetText(_readyButton.GetComponentInChildren<Text>(), me != null && me.Ready ? "Not ready" : "Ready");
+			UiBuilder.SetText(_readyButton.GetComponentInChildren<Text>(), me != null && me.Ready ? ShellText.T("Not ready") : ShellText.T("Ready"));
 			_readyButton.gameObject.SetActive(!net.IsHost);
 			_startButton.gameObject.SetActive(net.IsHost);
 			_startButton.interactable = net.IsHost && net.Players.Count >= 2 && net.AllReady;
 			UiBuilder.SetText(_roomStatus,
 				net.IsHost
-					? net.Players.Count < 2 ? "Waiting for someone to join." : net.AllReady ? "Everybody is ready." : "Waiting for everybody to get ready."
-					: net.Connecting ? "" : "Waiting for the host to start.");
+					? net.Players.Count < 2 ? ShellText.T("Waiting for someone to join.") : net.AllReady ? ShellText.T("Everybody is ready.") : ShellText.T("Waiting for everybody to get ready.")
+					: net.Connecting ? "" : ShellText.T("Waiting for the host to start."));
 		}
 
 		// ---------------------------------------------------------------- screens
@@ -518,10 +518,10 @@ namespace ITKamianets.Engine.Shell
 			var showUpdate = updater.State == UpdateState.Available || updater.State == UpdateState.Downloading;
 			if (_updateButton.gameObject.activeSelf != showUpdate) _updateButton.gameObject.SetActive(showUpdate);
 			UiBuilder.SetText(_updateBanner, updater.State == UpdateState.Available && updater.Latest != null
-				? updater.Latest.Version + " is available"
-				: updater.State == UpdateState.Downloading ? "Downloading " + Mathf.RoundToInt(updater.Progress * 100f) + "%" : "");
+				? updater.Latest.Version + ShellText.T(" is available")
+				: updater.State == UpdateState.Downloading ? ShellText.T("Downloading ") + Mathf.RoundToInt(updater.Progress * 100f) + "%" : "");
 
-			UiBuilder.SetText(_accountLine, !ShellConfig.Current.Accounts ? "" : GameAccount.IsSignedIn ? (GameAccount.IsGuest ? "Guest" : "Signed in: " + (string.IsNullOrEmpty(GameAccount.DisplayName) ? GameAccount.Email : GameAccount.DisplayName)) : "Not signed in");
+			UiBuilder.SetText(_accountLine, !ShellConfig.Current.Accounts ? "" : GameAccount.IsSignedIn ? (GameAccount.IsGuest ? ShellText.T("Guest") : ShellText.T("Signed in: ") + (string.IsNullOrEmpty(GameAccount.DisplayName) ? GameAccount.Email : GameAccount.DisplayName)) : ShellText.T("Not signed in"));
 			if (_screen == Screen.Profile) _profile.Refresh();
 			if (_screen == Screen.Lobby) RefreshLobby();
 		}

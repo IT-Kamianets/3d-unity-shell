@@ -5,13 +5,13 @@ using UnityEngine.UI;
 
 namespace ITKamianets.Engine.Shell
 {
-	/// <summary>The look shared by every shell screen (dark ground, gold accent, like the Lords app) and the few controls UiBuilder does not make.</summary>
+	/// <summary>The look shared by every shell screen (colours from <see cref="ShellConfig"/>) and the few controls UiBuilder does not make.</summary>
 	public static class ShellUi
 	{
-		public static readonly Color Panel = new Color(0.11f, 0.105f, 0.105f, 0.96f);
-		public static readonly Color PanelLight = new Color(0.17f, 0.16f, 0.15f, 1f);
-		public static readonly Color Text = new Color(0.95f, 0.93f, 0.88f);
-		public static readonly Color Muted = new Color(0.68f, 0.65f, 0.6f);
+		public static Color Panel => ShellConfig.Current.Panel;
+		public static Color PanelLight => ShellConfig.Current.PanelLight;
+		public static Color Text => ShellConfig.Current.Text;
+		public static Color Muted => ShellConfig.Current.Muted;
 		public static readonly Color Good = new Color(0.4f, 0.8f, 0.45f);
 		public static readonly Color Bad = new Color(0.9f, 0.4f, 0.35f);
 

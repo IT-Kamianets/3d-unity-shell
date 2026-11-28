@@ -45,15 +45,21 @@ namespace ITKamianets.Engine.Shell.Editor
 		}
 
 		/// <summary>
-		/// Copies the Google Desktop OAuth client file from <c>~/.temnorid/google-oauth-desktop.json</c> (outside any repository) to
-		/// <c>Assets/Resources/account-oauth.json</c>, which every game keeps out of git, so the secret is never published but the
-		/// builds made on this machine carry it. Does nothing when the source file is not there.
+		/// Where this machine keeps the Google Desktop OAuth client file, outside any repository. <c>~/.itkp/google-oauth-desktop.json</c>
+		/// unless a game's editor setup sets another path (Temnorid games use <c>~/.temnorid/</c>).
+		/// </summary>
+		public static string OauthSourcePath { get; set; } =
+			Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile), ".itkp", "google-oauth-desktop.json");
+
+		/// <summary>
+		/// Copies the Google Desktop OAuth client file from <see cref="OauthSourcePath"/> to <c>Assets/Resources/account-oauth.json</c>,
+		/// which every game keeps out of git, so the builds made on this machine carry it. Does nothing when the source file is not there.
 		/// </summary>
 		public static void EnsureOauthFile(bool overwrite = false)
 		{
 			const string target = "Assets/Resources/account-oauth.json";
-			var source = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile), ".temnorid", "google-oauth-desktop.json");
-			if (!File.Exists(source)) return;
+			var source = OauthSourcePath;
+			if (string.IsNullOrEmpty(source) || !File.Exists(source)) return;
 
 			// The file holds the client secret: only copy it where git will not pick it up.
 			if (!IsGitIgnored(target))

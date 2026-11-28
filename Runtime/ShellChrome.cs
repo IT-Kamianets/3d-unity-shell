@@ -84,7 +84,7 @@ namespace ITKamianets.Engine.Shell
 			safe.transform.SetParent(_canvas.transform, false);
 			_safe = (RectTransform)safe.transform;
 
-			var bar = UiBuilder.Box("TopBar", _safe, new Vector2(0f, 1f - TopFraction), Vector2.one, new Color(0.07f, 0.067f, 0.067f, 0.92f));
+			var bar = UiBuilder.Box("TopBar", _safe, new Vector2(0f, 1f - TopFraction), Vector2.one, ShellConfig.Current.Bar);
 			_topBar = bar.transform;
 			_ui.Label("Game", bar.transform, config.Title, 34, TextAnchor.MiddleLeft, new Vector2(0.015f, 0f), new Vector2(0.3f, 1f), config.Accent);
 			_placeTitle = _ui.Label("Place", bar.transform, "", 30, TextAnchor.MiddleCenter, new Vector2(0.3f, 0f), new Vector2(0.7f, 1f), ShellUi.Text);
@@ -95,10 +95,10 @@ namespace ITKamianets.Engine.Shell
 
 			_places.Clear();
 			foreach (var place in config.Places) _places.Add(place);
-			if (config.Profile) _places.Add(new ShellPlace(ProfilePlace, "Profile", ""));
+			if (config.Profile) _places.Add(new ShellPlace(ProfilePlace, ShellText.T("Profile"), ""));
 			BuildTabs();
 
-			_profile = new ShellProfilePanel(_ui, _safe, "Profile", () => Select(_places.Count > OwnPlaces ? _places[0].Id : ""), "Resume", () => ShellFlow.QuitToMenu(), "Main menu");
+			_profile = new ShellProfilePanel(_ui, _safe, ShellText.T("Profile"), () => Select(_places.Count > OwnPlaces ? _places[0].Id : ""), ShellText.T("Resume"), () => ShellFlow.QuitToMenu(), ShellText.T("Main menu"));
 			_profile.Root.SetActive(false);
 
 			if (_places.Count > OwnPlaces) Select(_places[0].Id, false);
@@ -110,7 +110,7 @@ namespace ITKamianets.Engine.Shell
 		{
 			_places.Clear();
 			foreach (var place in places) _places.Add(place);
-			if (ShellConfig.Current.Profile) _places.Add(new ShellPlace(ProfilePlace, "Profile", ""));
+			if (ShellConfig.Current.Profile) _places.Add(new ShellPlace(ProfilePlace, ShellText.T("Profile"), ""));
 			BuildTabs();
 			if (_places.Count > OwnPlaces) Select(_places[0].Id, false);
 		}
@@ -147,7 +147,7 @@ namespace ITKamianets.Engine.Shell
 			_tabText.Clear();
 
 			var bottom = BottomTabs;
-			_tabs = UiBuilder.Box("Tabs", _safe, bottom ? Vector2.zero : new Vector2(_navigation ? 0.33f : 0.28f, 1f - TopFraction), bottom ? new Vector2(1f, BottomFraction) : new Vector2(_navigation ? 0.73f : 0.78f, 1f), bottom ? new Color(0.07f, 0.067f, 0.067f, 0.94f) : Color.clear);
+			_tabs = UiBuilder.Box("Tabs", _safe, bottom ? Vector2.zero : new Vector2(_navigation ? 0.33f : 0.28f, 1f - TopFraction), bottom ? new Vector2(1f, BottomFraction) : new Vector2(_navigation ? 0.73f : 0.78f, 1f), bottom ? ShellConfig.Current.Bar : Color.clear);
 			var count = _places.Count;
 			for (var i = 0; i < count; i++)
 			{
@@ -215,7 +215,7 @@ namespace ITKamianets.Engine.Shell
 		{
 			var net = NetSession.Instance;
 			var profile = ShellProfile.Current;
-			var online = net.IsOnline ? (net.IsHost ? "Host · " : "") + net.Players.Count + " online  " : "";
+			var online = net.IsOnline ? (net.IsHost ? ShellText.T("Host · ") : "") + net.Players.Count + " online  " : "";
 			UiBuilder.SetText(_player, online + profile.DisplayName);
 			_player.color = profile.Tint;
 		}
