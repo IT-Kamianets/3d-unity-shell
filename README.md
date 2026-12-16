@@ -13,6 +13,26 @@ The structure every Temnorid game follows, taken from the architecture of the Lo
 
 Scene order in the build: `Boot`, `Menu`, then the game's own scenes. A game scene can still be opened directly (editor, tests): the shell is only ever a screen in front of it.
 
+### Install
+
+In Unity open Window > Package Manager > + > Add package from git URL and enter the URL with the version tag:
+
+```text
+https://github.com/IT-Kamianets/3d-unity-shell.git#v<version>
+```
+
+or add it to `Packages/manifest.json` of the game (pin a tag, never a branch):
+
+```json
+{
+  "dependencies": {
+    "com.itkamianets.3d-unity-shell": "https://github.com/IT-Kamianets/3d-unity-shell.git#v0.4.0"
+  }
+}
+```
+
+The versions are the tags `v0.4.0`, `v0.5.0` and so on, listed on the [releases page](https://github.com/IT-Kamianets/3d-unity-shell/releases) with their changelog. Unity needs 6000.6 or newer.
+
 ### What a game provides
 
 1. A `ShellConfig` set before any scene loads (see `Assets/Scripts/HippodromeShell.cs` in `hippodrome.temnorid.com`): title, tagline, `GameId`, GitHub `Repo`, `MaxPlayers`, `GameScene`, accent colour, and its `Places` (two or three, for example Race and Records).
