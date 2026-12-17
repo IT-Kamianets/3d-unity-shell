@@ -1,5 +1,10 @@
 # Changelog
 
+All notable changes to this package are documented in this file. Since 0.4.0 the entries are written by
+[Changesets](https://github.com/changesets/changesets) when the release pull request is merged; do not edit
+the new sections by hand. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and
+the package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
 ## 0.4.0
 
 Fixes from the November 2026 code review:
@@ -14,15 +19,6 @@ Fixes from the November 2026 code review:
 - Panel, bar and text colours come from `ShellConfig`. `ShellSceneKit.OauthSourcePath` (default `~/.itkp/google-oauth-desktop.json`) replaces the fixed `~/.temnorid` path.
 - Engine dependencies are declared in `package.json`, so a registry resolves the whole tree.
 
-## 0.1.0
-
-- Boot (splash, update), Menu (landing, onboarding, lobby, profile) and in-game chrome (top bar, place tabs), after the Lords app's structure.
-- `TouchButton`, `SafeAreaFitter`, `ShellSceneKit` (scenes, build order, Android and iOS settings, builds).
-
-## 0.2.2
-
-- A player signed in with Google skips the "Who is playing?" screen: the name comes from the account.
-
 ## 0.3.0
 
 - A welcome screen at first start: "Sign in with Google" or "Continue as a guest", the same in every game, before the landing screen. No Back button; after the choice the player lands on the landing screen. Not asked again once answered or while signed in.
@@ -30,3 +26,12 @@ Fixes from the November 2026 code review:
 - The sign-in buttons ignore clicks while a sign-in is already running.
 - `ShellConfig.Profile` (default true): a game can hide the landing screen's Profile button. The in-game Profile place stays.
 - `ShellConfig.SkipLanding` (default false): the first start goes from sign-in straight into the game, for games with their own start scene. Coming back to the menu later still shows the landing screen.
+
+## 0.2.2
+
+- A player signed in with Google skips the "Who is playing?" screen: the name comes from the account.
+
+## 0.1.0
+
+- Boot (splash, update), Menu (landing, onboarding, lobby, profile) and in-game chrome (top bar, place tabs), after the Lords app's structure.
+- `TouchButton`, `SafeAreaFitter`, `ShellSceneKit` (scenes, build order, Android and iOS settings, builds).
