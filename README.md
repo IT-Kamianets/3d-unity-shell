@@ -31,7 +31,7 @@ or add it to `Packages/manifest.json` of the game (pin a tag, never a branch):
 }
 ```
 
-The versions are the tags `v0.4.0`, `v0.5.0` and so on, listed on the [releases page](https://github.com/IT-Kamianets/3d-unity-shell/releases) with their changelog. Unity needs 6000.6 or newer.
+The versions are the tags `v0.4.0`, `v0.5.0` and so on, listed on the [releases page](https://github.com/IT-Kamianets/3d-unity-shell/releases) with their changelog. Unity needs 6000.7 or newer.
 
 ### What a game provides
 

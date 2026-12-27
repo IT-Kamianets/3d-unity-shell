@@ -4,7 +4,7 @@
 Lords app: not its models or look, but how the screens follow each other. Boot (splash, profile, update check),
 Menu (landing, sign-in welcome, onboarding, lobby, profile) and the in-game chrome (top bar and place tabs). A game
 adds its own places and keeps the rest. Namespace `ITKamianets.Engine.Shell`, assemblies
-`ITKamianets.Engine.Shell` (Runtime) and `ITKamianets.Engine.Shell.Editor` (Editor: the scene kit). Unity 6000.6.
+`ITKamianets.Engine.Shell` (Runtime) and `ITKamianets.Engine.Shell.Editor` (Editor: the scene kit). Unity 6000.7.
 Version in `package.json`. It depends on `3d-unity-core`, `-input`, `-ui`, `-net`, `-update` and `-account`, plus
 `com.unity.ugui` and `com.unity.inputsystem`.
 
@@ -54,7 +54,7 @@ Version in `package.json`. It depends on `3d-unity-core`, `-input`, `-ui`, `-net
 ## Verification honesty
 
 CI does not run Unity (no license): C# is not compiled. CI checks the changeset, `package.json`, the `.meta` pairs
-and the release step. This package has no tests yet: open a game that uses the shell in Unity 6000.6, run Boot to
+and the release step. This package has no tests yet: open a game that uses the shell in Unity 6000.7, run Boot to
 the game scene (and the lobby for multiplayer changes) before opening a pull request, and say what you ran.
 
 ## Releasing
